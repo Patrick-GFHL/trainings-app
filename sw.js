@@ -1,10 +1,11 @@
 /* Offline-Cache. Bei jeder Änderung an App-Dateien CACHE hochzählen, sonst sieht das iPhone die neue Version nicht. */
-const CACHE = "training-v8";
+const CACHE = "training-v9";
 const FILES = ["./", "index.html", "styles.css", "plan.js", "charts.js", "app.js", "manifest.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+  // cache: "reload" = am Browser-Cache vorbei frisch vom Server holen (GitHub Pages erlaubt sonst bis zu 10 Min. alte Dateien)
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
