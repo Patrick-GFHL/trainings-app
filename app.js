@@ -1,7 +1,7 @@
 /* Trainings-App – Logik. Daten liegen nur lokal im Browser (localStorage). */
 "use strict";
 
-const APP_VERSION = "1.0.3";
+const APP_VERSION = "1.0.4";
 const STORE_KEY = "trainingsapp.v1";
 const DAY_TYPES = { A: PLAN.days.A, B: PLAN.days.B, H: { label: "Seitstütz", dayName: "zu Hause", duration: "ca. 5 Min.", exercises: PLAN.home } };
 
@@ -503,6 +503,7 @@ function renderCharts(v) {
   h += `<h3>${ex && ex.time ? "Haltezeit (beste Seite/Satz)" : "Kraft"}</h3><div id="c1"></div>`;
   if (!(ex && ex.time)) h += `<h3>Volumen je Einheit</h3><div id="c2"></div>`;
   h += `<h3>Schmerz bei dieser Übung</h3><div id="c3"></div></div>`;
+  h += `<div class="card"><h2>Pro Woche</h2><p class="small muted" style="margin:0">Gesamtvolumen (Gewicht × Wdh. aller erledigten Sätze) und Anzahl Studio-Einheiten (A/B).</p><h3>Gesamtvolumen</h3><div id="c7"></div><h3>Einheiten</h3><div id="c8"></div></div>`;
   h += `<div class="card"><h2>Knie &amp; Schulter je Woche</h2><p class="small muted" style="margin:0">Höchster Wert der Woche über alle Übungen. Ziel: Kurve sinkt oder bleibt im grünen Bereich (≤ 2).</p><div id="c4"></div></div>`;
   h += `<div class="card"><h2>Körper</h2><div id="c5"></div><div id="c6"></div></div>`;
   v.innerHTML = h;
@@ -518,6 +519,21 @@ function renderCharts(v) {
   Charts.line($("#c3"), { series: [
     { name: "Knie", color: COLORS.orange, points: data.filter((d) => d.knee !== null && d.knee !== undefined).map((d) => ({ x: d.x, y: d.knee })) },
     { name: "Schulter", color: COLORS.red, points: data.filter((d) => d.shoulder !== null && d.shoulder !== undefined).map((d) => ({ x: d.x, y: d.shoulder })) }], min: 0, max: 10, legend: true });
+
+  // Wochenwerte Volumen und Einheiten (Woche = ab Montag)
+  const wv = {};
+  db.sessions.forEach((s) => {
+    const done = Object.values(s.entries).flatMap((en) => en.sets.filter((x) => x.done));
+    if (!done.length) return;
+    const k = mondayOf(parseISO(s.date)).getTime();
+    wv[k] = wv[k] || { vol: 0, n: 0 };
+    wv[k].vol += done.reduce((a, d) => a + (d.w || 0) * (d.r || 0), 0);
+    if (s.day === "A" || s.day === "B") wv[k].n += 1;
+  });
+  const wvl = Object.entries(wv).map(([k, o]) => ({ x: +k, ...o })).sort((a, b) => a.x - b.x);
+  Charts.line($("#c7"), { series: [{ name: "Volumen", color: COLORS.purple, bars: true, points: wvl.map((w) => ({ x: w.x, y: Math.round(w.vol) })) }], unit: "kg" });
+  // max 4 → Achse 0–4 in ganzen Schritten (Soll: 2 pro Woche)
+  Charts.line($("#c8"), { series: [{ name: "Einheiten", color: COLORS.green, bars: true, points: wvl.map((w) => ({ x: w.x, y: w.n })) }], max: 4 });
 
   // Wochenwerte Schmerz
   const weeks = {};
