@@ -1,5 +1,5 @@
 /* Offline-Cache. Bei jeder Änderung an App-Dateien CACHE hochzählen, sonst sieht das iPhone die neue Version nicht. */
-const CACHE = "training-v6";
+const CACHE = "training-v7";
 const FILES = ["./", "index.html", "styles.css", "plan.js", "charts.js", "app.js", "manifest.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
