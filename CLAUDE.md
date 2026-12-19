@@ -1,0 +1,77 @@
+# Trainings-App – Projektbeschreibung für Claude Code
+
+Persönliche Trainings-Web-App (PWA) für Patrick. Läuft auf dem iPhone als Home-Bildschirm-App,
+gehostet über GitHub Pages aus diesem Repo (Branch `main`, Ordner `/`). Kein Build-Schritt,
+keine Abhängigkeiten, reines HTML/CSS/JavaScript.
+
+## Nutzer und Zweck
+- Patrick, Krafttraining 2× pro Woche im Studio: **Einheit A donnerstags** (ca. 60 Min.),
+  **Einheit B sonntags** (ca. 85–90 Min.), dazu Seitstütz zu Hause.
+- Ziel: Muskelaufbau. Nebenziel: Knie (patellofemorale Beschwerden, Treppe runter schlimmer)
+  und rechte Schulter (Überkopf und seitliches Heben problematisch, Schulterdrücken meiden)
+  belastbarer machen.
+- Die App ersetzt das Merken im Studio + Abtippen in die Excel. Im Studio: Übung sehen,
+  Hinweise/Video öffnen, Sätze abhaken, Pausentimer, Schmerzwerte. Daheim: Kurven ansehen,
+  bei Bedarf Daten in den Excel-Tracker kopieren.
+
+## Dateien
+| Datei | Inhalt |
+|---|---|
+| `plan.js` | **Der Trainingsplan als Daten** – einzige Stelle für Übungen, Sätze, Wdh.-Bereiche, RIR, Pausen, Hinweise, Videos, Smith-Richtung. Feldbeschreibung oben in der Datei. |
+| `app.js` | Logik und Ansichten (Training, Verlauf, Kurven, Körper, Mehr). |
+| `charts.js` | Eigene kleine SVG-Diagramme (keine externe Bibliothek, damit offline). |
+| `styles.css` | Aussehen, Hell/Dunkel automatisch. |
+| `sw.js` | Service Worker für Offline-Betrieb. |
+| `manifest.json`, `icons/` | Home-Bildschirm-App. |
+
+## Wichtige Regeln
+1. **Nach jeder Änderung an App-Dateien `CACHE` in `sw.js` hochzählen** (`training-v1` → `training-v2` …),
+   sonst lädt das iPhone die alte Version aus dem Cache. Außerdem `APP_VERSION` in `app.js` erhöhen.
+2. **Übungs-`id` in `plan.js` nie ändern** – der Verlauf hängt daran. Neue Übung = neue id.
+3. **Übungs-`name` muss exakt dem Namen im Excel-Tracker (Blatt „Übungen“) entsprechen**, sonst
+   passt der Export nicht. Verlauf und Kurven gruppieren nach `name` (Kabel-Außenrotation an Do
+   und So läuft dadurch zusammen).
+4. **Daten bleiben auf dem Gerät** (localStorage, Schlüssel `trainingsapp.v1`). Keine Trainings-,
+   Schmerz- oder Körperdaten ins Repo, keine Server, kein Tracking, keine externen Skripte.
+   Das Repo ist öffentlich.
+5. Änderungen am Datenformat abwärtskompatibel halten (alte Einheiten müssen weiter lesbar sein).
+6. Sprache der Oberfläche: Deutsch. Zahlen mit Komma (de-DE).
+7. Medizinisch: Die App gibt nur die im Plan festgelegte Schmerz-Ampel wieder
+   (0–2 grün steigern, 3–5 gelb halten, >5 rot reduzieren). Keine Diagnosen, keine
+   Therapieempfehlungen hinzufügen.
+
+## Datenmodell (localStorage)
+```
+{ sessions: [ { id, day: "A"|"B"|"H", date: "YYYY-MM-DD", started, finished, planVersion,
+                entries: { <exerciseId>: { sets: [ {w, r, s, rir, done, t} ], knee, shoulder, note, rec, recWeight } } } ],
+  body: [ { date, weight, fat, waist } ],
+  active: <sessionId|null>, lastExport: <ISO|null>, settings: { sound } }
+```
+- `w` Gewicht kg, `r` Wiederholungen, `s` Sekunden (Halteübungen), `rir` Wdh. im Tank.
+- Bei Übungen je Seite (`perSide`) wird der schwächere Arm/die schwächere Seite eingetragen.
+- Knie/Schulter einmal pro Übung (nicht pro Satz).
+
+## Logik
+- **Vorausfüllen:** Beim Start einer Einheit werden Gewicht/Wdh. vom letzten Mal (gleicher Name)
+  übernommen.
+- **Steigerungs-Hinweis (doppelte Progression):** Alle geplanten Sätze am oberen Ende des Bereichs
+  und Schmerz ≤ 2 → Vorschlag „Gewicht + step“. Schmerz 3–5 → halten. > 5 → reduzieren.
+- **Supersätze:** gleiche `group`. Nach einem Satz geht es reihum durch die Gruppe; die Pause
+  kommt nach der letzten Übung der Runde.
+- **Pausentimer:** Endzeit als Zeitstempel (läuft weiter, wenn die App im Hintergrund ist),
+  Ton per WebAudio. iPhone-Web-Apps können nicht vibrieren.
+
+## Export für den Excel-Tracker
+„Mehr“ → „Neue Sätze kopieren“: tabulatorgetrennt, Spalten wie Blatt „Log“ A–J
+(Datum, Übung, Satz, Gewicht, Wdh., Zeit (Sek.), Wdh. im Tank, Knie, Schulter, Notiz),
+deutsches Datums- und Zahlenformat, ohne Überschrift. Knie/Schulter stehen beim letzten Satz,
+die Notiz beim ersten. Körperwerte als Wochenmittel (Montag) für Blatt „Wochen“ H–J.
+
+## Testen
+Lokal: `python3 -m http.server 8000` im Repo, dann http://localhost:8000 (Service Worker braucht
+http(s), nicht file://). Auf dem iPhone über den GitHub-Pages-Link testen.
+
+## Mögliche Erweiterungen (noch nicht gebaut)
+- Übungen in der App tauschen (Ersatzübungen aus dem Plan, Abschnitt 10).
+- Mehrere Pläne/Phasen (Phase 3: Überkopf-Trizeps, tiefere Beinpresse).
+- Erinnerung an Backup.

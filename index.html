@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Training</title>
+  <meta name="theme-color" content="#1f3864">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Training">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="topbar">
+    <button id="backBtn" class="icon-btn hidden" aria-label="Zurück">‹</button>
+    <h1 id="title">Training</h1>
+    <span id="clock" class="muted"></span>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <div id="restBar" class="hidden" role="timer" aria-live="polite">
+    <div class="rest-info">
+      <span class="rest-label">Pause</span>
+      <span id="restTime">0:00</span>
+      <span id="restNext" class="muted small"></span>
+    </div>
+    <div class="rest-actions">
+      <button id="restMinus" class="chip">−15</button>
+      <button id="restPlus" class="chip">+15</button>
+      <button id="restSkip" class="chip strong">Weiter</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden" role="status"></div>
+  <div id="updateBanner" class="hidden">
+    Neue Version verfügbar. <button id="reloadBtn" class="chip strong">Neu laden</button>
+  </div>
+
+  <nav id="tabs">
+    <button data-tab="home" class="tab active"><span class="tab-ico">🏋️</span>Training</button>
+    <button data-tab="history" class="tab"><span class="tab-ico">📋</span>Verlauf</button>
+    <button data-tab="charts" class="tab"><span class="tab-ico">📈</span>Kurven</button>
+    <button data-tab="body" class="tab"><span class="tab-ico">⚖️</span>Körper</button>
+    <button data-tab="more" class="tab"><span class="tab-ico">⚙️</span>Mehr</button>
+  </nav>
+
+  <script src="plan.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
