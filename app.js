@@ -1,7 +1,7 @@
 /* Trainings-App – Logik. Daten liegen nur lokal im Browser (localStorage). */
 "use strict";
 
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.0.1";
 const STORE_KEY = "trainingsapp.v1";
 const DAY_TYPES = { A: PLAN.days.A, B: PLAN.days.B, H: { label: "Seitstütz", dayName: "zu Hause", duration: "ca. 5 Min.", exercises: PLAN.home } };
 
@@ -114,24 +114,24 @@ document.addEventListener("click", unlockAudio, { once: true });
 let rest = null; // {endAt, total, next}
 let restInterval = null;
 function startRest(seconds, nextLabel) {
-  rest = { endAt: Date.now() + seconds * 1000, total: seconds, next: nextLabel, beeped: false };
-  $("#restBar").classList.remove("hidden", "over"); document.body.classList.add("resting");
+  rest = { endAt: Date.now() + seconds * 1000, total: seconds, next: nextLabel };
+  $("#restBar").classList.remove("hidden"); document.body.classList.add("resting");
   clearInterval(restInterval); restInterval = setInterval(tickRest, 250); tickRest();
 }
 function tickRest() {
   if (!rest) return;
   const left = (rest.endAt - Date.now()) / 1000;
-  $("#restTime").textContent = left > 0 ? mmss(left) : "+" + mmss(-left);
+  // Abgelaufen: einmal piepen, kurzer Hinweis, Timer ausblenden (kein Weiterzählen ins Plus)
+  if (left <= 0) { const next = rest.next; beep(); stopRest(); toast(next ? "Pause vorbei – " + next : "Pause vorbei"); return; }
+  $("#restTime").textContent = mmss(left);
   $("#restNext").textContent = rest.next ? "Als Nächstes: " + rest.next : "";
-  if (left <= 0 && !rest.beeped) { rest.beeped = true; $("#restBar").classList.add("over"); $(".rest-label").textContent = "Pause vorbei"; beep(); }
-  if (left < -300) stopRest();
 }
 function stopRest() {
   rest = null; clearInterval(restInterval);
   $("#restBar").classList.add("hidden"); document.body.classList.remove("resting"); $(".rest-label").textContent = "Pause";
 }
 $("#restSkip").onclick = stopRest;
-$("#restPlus").onclick = () => { if (rest) { rest.endAt += 15000; rest.beeped = false; $("#restBar").classList.remove("over"); $(".rest-label").textContent = "Pause"; tickRest(); } };
+$("#restPlus").onclick = () => { if (rest) { rest.endAt += 15000; tickRest(); } };
 $("#restMinus").onclick = () => { if (rest) { rest.endAt -= 15000; tickRest(); } };
 
 /* ---------- Navigation ---------- */
