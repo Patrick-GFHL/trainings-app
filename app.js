@@ -1,7 +1,7 @@
 /* Trainings-App – Logik. Daten liegen nur lokal im Browser (localStorage). */
 "use strict";
 
-const APP_VERSION = "1.0.1";
+const APP_VERSION = "1.0.2";
 const STORE_KEY = "trainingsapp.v1";
 const DAY_TYPES = { A: PLAN.days.A, B: PLAN.days.B, H: { label: "Seitstütz", dayName: "zu Hause", duration: "ca. 5 Min.", exercises: PLAN.home } };
 
@@ -171,6 +171,8 @@ function renderHome(v) {
   $("#title").textContent = "Training";
   const active = db.active && sessionById(db.active);
   const sug = suggestedDay();
+  // Do (4) / So (0) sind Trainingstage: dort "heute", sonst nur Empfehlung
+  const sugLabel = [0, 4].includes(new Date().getDay()) ? "heute" : "als Nächstes";
   const monday = mondayOf(new Date());
   const thisWeek = db.sessions.filter((s) => parseISO(s.date) >= monday);
   const doneA = thisWeek.some((s) => s.day === "A"), doneB = thisWeek.some((s) => s.day === "B");
@@ -192,7 +194,7 @@ function renderHome(v) {
   ["A", "B"].forEach((d) => {
     const t = DAY_TYPES[d];
     h += `<button class="day-btn ${d === sug && !active ? "suggested" : ""}" data-start="${d}">
-      <span class="big">${t.label} · ${t.dayName}${d === sug && !active ? '<span class="badge">heute</span>' : ""}</span>
+      <span class="big">${t.label} · ${t.dayName}${d === sug && !active ? `<span class="badge">${sugLabel}</span>` : ""}</span>
       <span class="muted small">${t.exercises.length} Übungen · ${t.duration} · ${lastOf(d)}</span></button>`;
   });
   h += `<button class="day-btn" data-start="H"><span class="big">Seitstütz · zu Hause</span>
