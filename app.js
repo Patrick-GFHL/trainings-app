@@ -1,7 +1,7 @@
 /* Trainings-App – Logik. Daten liegen nur lokal im Browser (localStorage). */
 "use strict";
 
-const APP_VERSION = "1.0.6";
+const APP_VERSION = "1.0.7";
 const STORE_KEY = "trainingsapp.v1";
 const DAY_TYPES = { A: PLAN.days.A, B: PLAN.days.B, H: { label: "Seitstütz", dayName: "zu Hause", duration: "ca. 5 Min.", exercises: PLAN.home } };
 
@@ -310,7 +310,7 @@ function exBody(s, ex, en) {
   if (ex.smith) h += `<div class="info blue"><b>Smith schräg:</b> ${esc(ex.smith)}</div>`;
   if (ex.caution) h += `<div class="small" style="color:var(--warn);margin-top:6px">⚠︎ ${ex.caution}: Schmerz-Ampel beachten.</div>`;
   // Einseitige Übungen: Ablauf und Eintragen erklären (Pause läuft erst nach beiden Seiten)
-  if (ex.perSide) h += `<div class="small muted" style="margin-top:6px">↔︎ 1 Satz = beide Seiten in fester Reihenfolge, dann Pause. Beide gleich: diesen Wert eintragen, sonst die schwächere Seite.</div>`;
+  if (ex.perSide) h += `<div class="small muted" style="margin-top:6px">↔︎ 1 Satz = erst rechts, dann links, dann Pause. Beide gleich: diesen Wert eintragen, sonst die schwächere Seite.</div>`;
   h += `<details class="plain" style="margin-top:6px"><summary class="small">Ausführung &amp; Video</summary><ul class="hints">${ex.hints.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
     ${ex.videos.length ? `<div class="videos">${ex.videos.map((x) => `<a class="chip" href="${x.url}" target="_blank" rel="noopener">▶ ${esc(x.label)}</a>`).join("")}</div>` : ""}</details>`;
 

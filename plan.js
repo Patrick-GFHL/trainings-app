@@ -190,7 +190,7 @@ const PLAN = {
             "Einarmig, Rücken zum Turm, Kabel ganz unten, Einzelgriff.",
             "Ausfallschritt nach vorn, sodass der Arm hinter dem Körper hängt und das Kabel ihn leicht nach hinten zieht.",
             "Ellbogen bleibt hinter dem Körper, auch oben. Wandert er nach vorn, geht die Dehnung verloren – und die ist der Sinn der Übung.",
-            "Ablauf: links, rechts, dann Trizeps. Eingetragen wird der schwächere Arm.",
+            "Ablauf: rechts, links, dann Trizeps. Eingetragen wird der schwächere Arm.",
             "Zieht es rechts vorn in der Schulter: näher an den Turm stellen."
           ],
           videos: [{ label: "Video", url: "https://www.youtube.com/watch?v=4O24gFksZ04" }]
