@@ -71,6 +71,24 @@ die Notiz beim ersten. Körperwerte als Wochenmittel (Montag) für Blatt „Woch
 Lokal: `python3 -m http.server 8000` im Repo, dann http://localhost:8000 (Service Worker braucht
 http(s), nicht file://). Auf dem iPhone über den GitHub-Pages-Link testen.
 
+## Arbeitsablauf und Entscheidungen
+- **Ablauf je Änderung:** eine Sache pro Auftrag, lokal testen, committen, direkt auf `main` pushen.
+  Patrick testet am iPhone, nicht lokal. Reine Doku-Änderungen (z. B. diese Datei) brauchen keinen
+  CACHE-/APP_VERSION-Sprung.
+- **App ist die Hauptquelle** (Dez. 2026). Der Excel-Tracker ist nur noch Archiv; Export nach Excel
+  ist kein Ziel mehr. Altdaten aus der Excel wurden einmalig per Backup-Datei übernommen.
+- **Keine Synchronisierung, kein Withings-Import** (Dez. 2026). Daten bleiben pro Gerät/Browser;
+  Gerätewechsel nur über „Backup speichern/laden“ (Laden ersetzt alle Daten).
+- **Einseitige Übungen (`perSide`):** 1 Satz = erst rechts, dann links, dann Pause. Sind beide Seiten
+  gleich, diesen Wert eintragen, sonst die schwächere Seite (inkl. Wdh. im Tank derselben Seite).
+  Die Pause bleibt bewusst wie im Plan, obwohl jede Seite zusätzlich die Dauer der anderen Seite
+  als Pause hat. Trizepsdrücken bleibt beidarmig.
+- **Pausentimer** endet bei 0 (kein Weiterzählen ins Plus).
+- **Startseite:** Badge „heute“ nur Do/So, sonst „als Nächstes“.
+- **Service Worker** lädt beim Update mit `cache: "reload"`, weil GitHub Pages bis zu 10 Min. alte
+  Dateien ausliefert.
+- **Körperwerte** lassen sich über das Datumsfeld unter „Körper“ nachtragen.
+
 ## Mögliche Erweiterungen (noch nicht gebaut)
 - Übungen in der App tauschen (Ersatzübungen aus dem Plan, Abschnitt 10).
 - Mehrere Pläne/Phasen (Phase 3: Überkopf-Trizeps, tiefere Beinpresse).
