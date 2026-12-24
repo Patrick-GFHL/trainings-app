@@ -47,6 +47,8 @@ body {
   padding-bottom: calc(var(--tabbar) + var(--safe-b) + 16px);
 }
 body.resting { padding-bottom: calc(var(--tabbar) + var(--safe-b) + 92px); }
+/* Während die Tastatur offen ist: Leisten ausblenden, damit sie nicht über den Feldern hängen */
+body.typing #tabs, body.typing #restBar { display: none !important; }
 a { color: var(--accent); }
 button { font: inherit; color: inherit; cursor: pointer; }
 .hidden { display: none !important; }

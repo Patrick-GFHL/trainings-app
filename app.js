@@ -1,7 +1,7 @@
 /* Trainings-App – Logik. Daten liegen nur lokal im Browser (localStorage). */
 "use strict";
 
-const APP_VERSION = "1.0.9";
+const APP_VERSION = "1.0.10";
 const STORE_KEY = "trainingsapp.v1";
 const DAY_TYPES = { A: PLAN.days.A, B: PLAN.days.B, H: { label: "Seitstütz", dayName: "zu Hause", duration: "ca. 5 Min.", exercises: PLAN.home } };
 
@@ -123,6 +123,18 @@ async function keepAwake(on) {
   } catch (e) { wakeLock = null; }
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (db.active && current.view === "session") keepAwake(true); tickRest(); } });
+// iPhone-Tastatur: Fest angeheftete Leisten (Tabs, Pausentimer) wandern beim Tippen mit nach oben
+// und bleiben danach manchmal über den Eingabefeldern hängen. Darum während des Tippens ausblenden
+// und nach dem Schließen der Tastatur das Layout einmal neu ausrichten lassen.
+const isField = (el) => el && el.matches && el.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select");
+document.addEventListener("focusin", (e) => { if (isField(e.target)) document.body.classList.add("typing"); });
+document.addEventListener("focusout", () => {
+  setTimeout(() => {
+    if (isField(document.activeElement)) return; // nur zum nächsten Feld gewechselt
+    document.body.classList.remove("typing");
+    window.scrollTo(window.scrollX, window.scrollY); // stößt iOS an, die Leisten wieder unten anzuheften
+  }, 120);
+});
 document.addEventListener("touchstart", unlockAudio, { passive: true });
 document.addEventListener("click", unlockAudio);
 
