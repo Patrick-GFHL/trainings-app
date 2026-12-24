@@ -173,30 +173,30 @@ const PLAN = {
         },
         {
           id: "face-pull", name: "Face Pull", group: "9",
-          sets: 3, min: 12, max: 20, rir: "1", rest: 0, step: 2.5,
+          sets: 3, min: 12, max: 20, rir: "1", rest: 60, step: 2.5,
           hints: ["Seil zur Stirn, Ellbogen hoch, am Ende Unterarme nach hinten drehen."],
           videos: [{ label: "Video", url: "https://www.youtube.com/watch?v=aeEAYMPBuAI" }]
         },
         {
-          id: "aussenrotation-b", name: "Kabel-Außenrotation", group: "9",
+          id: "aussenrotation-b", name: "Kabel-Außenrotation", group: "10",
           sets: 2, min: 12, max: 20, rir: "2", rest: 90, step: 1.25, perSide: true, caution: "Schulter",
           hints: ["Handtuch zwischen Ellbogen und Rumpf, langsam zurück.", "Bei Zeitmangel als Erstes streichen."],
           videos: [{ label: "Video", url: "https://www.youtube.com/watch?v=vjUE_9BsPUU" }]
         },
         {
-          id: "bayesian-curl", name: "Kabel-Curl (Bayesian)", group: "10",
-          sets: 3, min: 10, max: 15, rir: "0–1", rest: 0, step: 1.25, perSide: true,
+          id: "bayesian-curl", name: "Kabel-Curl (Bayesian)", group: "11",
+          sets: 3, min: 10, max: 15, rir: "0–1", rest: 60, step: 1.25, perSide: true,
           hints: [
             "Einarmig, Rücken zum Turm, Kabel ganz unten, Einzelgriff.",
             "Ausfallschritt nach vorn, sodass der Arm hinter dem Körper hängt und das Kabel ihn leicht nach hinten zieht.",
             "Ellbogen bleibt hinter dem Körper, auch oben. Wandert er nach vorn, geht die Dehnung verloren – und die ist der Sinn der Übung.",
-            "Ablauf: rechts, links, dann Trizeps. Eingetragen wird der schwächere Arm.",
+            "Ablauf: rechts, links, dann Pause. Eingetragen wird der schwächere Arm.",
             "Zieht es rechts vorn in der Schulter: näher an den Turm stellen."
           ],
           videos: [{ label: "Video", url: "https://www.youtube.com/watch?v=4O24gFksZ04" }]
         },
         {
-          id: "trizeps-seil", name: "Trizepsdrücken Seil", group: "10",
+          id: "trizeps-seil", name: "Trizepsdrücken Seil", group: "12",
           sets: 3, min: 10, max: 15, rir: "0–1", rest: 90, step: 2.5,
           hints: ["Überkopf-Trizepsübungen erst ab Phase 3."],
           videos: [{ label: "Video", url: "https://www.youtube.com/watch?v=d-ySLTHUgQA" }]
