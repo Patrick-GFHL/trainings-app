@@ -1,7 +1,7 @@
 /* Trainings-App – Logik. Daten liegen nur lokal im Browser (localStorage). */
 "use strict";
 
-const APP_VERSION = "1.0.15";
+const APP_VERSION = "1.0.16";
 const STORE_KEY = "trainingsapp.v1";
 const DAY_TYPES = { A: PLAN.days.A, B: PLAN.days.B, H: { label: "Seitstütz", dayName: "zu Hause", duration: "ca. 5 Min.", exercises: PLAN.home } };
 
@@ -123,15 +123,17 @@ async function keepAwake(on) {
   } catch (e) { wakeLock = null; }
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (db.active && current.view === "session") keepAwake(true); tickRest(); } });
-// App-Höhe: Als Home-Bildschirm-App meldet iOS teils eine zu kleine Fensterhöhe, die Tab-Leiste
-// sitzt dann nicht ganz unten. Die App füllt dort aber immer den ganzen Bildschirm, also die
-// Bildschirmhöhe verwenden (im Hochformat die größere Seite). Im normalen Browser: Fensterhöhe.
+// iOS-Fehler in der Home-App: Die gemeldete Fensterhöhe ist um die Statusleiste (≈59 pt) zu klein,
+// obwohl die App oben unter der Statusleiste beginnt. Unterhalb dieser Höhe zeigt iOS nichts an
+// (gemessen: Fenster 793, Bildschirm 852). Deshalb: Gerüst = Fensterhöhe; ist unten so ein Streifen,
+// Klasse "ios-gap" setzen – CSS färbt den Streifen wie die Tab-Leiste und spart den doppelten
+// Abstand für den Home-Balken.
 function fitAppHeight() {
   const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   const portrait = window.innerWidth < window.innerHeight;
   const screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  const h = standalone ? Math.max(screenH, window.innerHeight) : window.innerHeight;
-  document.documentElement.style.setProperty("--app-h", h + "px");
+  document.documentElement.style.setProperty("--app-h", window.innerHeight + "px");
+  document.documentElement.classList.toggle("ios-gap", standalone && portrait && screenH - window.innerHeight > 20);
 }
 fitAppHeight();
 window.addEventListener("resize", fitAppHeight);
@@ -708,7 +710,7 @@ function renderMore(v) {
       <li>${esc(PLAN.redFlags)}</li></ul></div>`;
   h += `<p class="small muted center">Version ${APP_VERSION} · Plan ${PLAN.version} · ${db.sessions.length} Einheiten gespeichert</p>`;
   // Anzeige-Messwerte zur Fehlersuche (Leistenposition auf dem iPhone)
-  h += `<p class="small muted center">Anzeige: Fenster ${window.innerHeight} · Bildschirm ${screen.height} · App ${getComputedStyle(document.documentElement).getPropertyValue("--app-h")} · ${navigator.standalone ? "Home-App" : "Browser"}</p>`;
+  h += `<p class="small muted center">Anzeige: Fenster ${window.innerHeight} · Bildschirm ${screen.height} · App ${getComputedStyle(document.documentElement).getPropertyValue("--app-h")}${document.documentElement.classList.contains("ios-gap") ? " · Streifen-Ausgleich" : ""} · ${navigator.standalone ? "Home-App" : "Browser"}</p>`;
   v.innerHTML = h;
 
   $("#xNew", v).onclick = async () => {

@@ -40,6 +40,8 @@
    Grund: Auf dem iPhone verrutschte nach dem Tippen der sichtbare Bereich, und alle
    „position: fixed“-Leisten wanderten mit nach oben. Ohne scrollende Seite gibt es nichts zu verrutschen. */
 html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+/* iOS-Streifen unter der App (siehe fitAppHeight): wie die Tab-Leiste färben, kein Extra-Abstand unten */
+html.ios-gap { --safe-b: 0px; background: var(--card); }
 body {
   position: fixed; top: 0; left: 0; right: 0;
   height: var(--app-h, 100%); /* per JS gesetzt, siehe fitAppHeight() */
