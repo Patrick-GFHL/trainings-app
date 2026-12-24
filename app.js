@@ -1,7 +1,7 @@
 /* Trainings-App – Logik. Daten liegen nur lokal im Browser (localStorage). */
 "use strict";
 
-const APP_VERSION = "1.0.13";
+const APP_VERSION = "1.0.14";
 const STORE_KEY = "trainingsapp.v1";
 const DAY_TYPES = { A: PLAN.days.A, B: PLAN.days.B, H: { label: "Seitstütz", dayName: "zu Hause", duration: "ca. 5 Min.", exercises: PLAN.home } };
 
@@ -123,17 +123,18 @@ async function keepAwake(on) {
   } catch (e) { wakeLock = null; }
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (db.active && current.view === "session") keepAwake(true); tickRest(); } });
-// iPhone-Tastatur: Fest angeheftete Leisten (Tabs, Pausentimer) wandern beim Tippen mit nach oben
-// und bleiben danach manchmal über den Eingabefeldern hängen. Darum während des Tippens ausblenden
-// und nach dem Schließen der Tastatur das Layout einmal neu ausrichten lassen.
-const isField = (el) => el && el.matches && el.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, select");
+// iPhone-Tastatur: Solange getippt wird, Tab-Leiste und Pausentimer ausblenden (sie lägen sonst über
+// der Tastatur auf den Feldern). Nur Felder, die wirklich die Tastatur öffnen – Auswahllisten und
+// Datumsfelder nicht: Die bleiben auf dem iPhone nach der Auswahl aktiv, die Leiste käme nie zurück.
+const isField = (el) => el && el.matches && el.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=date]):not([type=range]), textarea");
+function endTyping() { document.body.classList.remove("typing"); window.scrollTo(0, 0); } // Seite scrollt nie selbst – zurück an den Anfang
 document.addEventListener("focusin", (e) => { if (isField(e.target)) document.body.classList.add("typing"); });
 document.addEventListener("focusout", () => {
-  setTimeout(() => {
-    if (isField(document.activeElement)) return; // nur zum nächsten Feld gewechselt
-    document.body.classList.remove("typing");
-    window.scrollTo(0, 0); // Seite scrollt nie selbst – falls iOS sie verschoben hat, zurück an den Anfang
-  }, 120);
+  setTimeout(() => { if (!isField(document.activeElement)) endTyping(); }, 120); // nur zum nächsten Feld gewechselt? dann bleiben
+});
+// Sicherheitsnetz: Ist die Tastatur zu (sichtbare Höhe wieder fast voll), Leisten immer zurückholen.
+if (window.visualViewport) window.visualViewport.addEventListener("resize", () => {
+  if (document.body.classList.contains("typing") && window.visualViewport.height > window.innerHeight - 80) endTyping();
 });
 document.addEventListener("touchstart", unlockAudio, { passive: true });
 document.addEventListener("click", unlockAudio);
