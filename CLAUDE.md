@@ -83,7 +83,14 @@ http(s), nicht file://). Auf dem iPhone über den GitHub-Pages-Link testen.
   gleich, diesen Wert eintragen, sonst die schwächere Seite (inkl. Wdh. im Tank derselben Seite).
   Die Pause bleibt bewusst wie im Plan, obwohl jede Seite zusätzlich die Dauer der anderen Seite
   als Pause hat. Trizepsdrücken bleibt beidarmig.
-- **Pausentimer** endet bei 0 (kein Weiterzählen ins Plus).
+- **Keine Supersätze mehr** (2026-12-24, Patrick fand sie verwirrend): jede Übung mit allen Sätzen
+  nacheinander. Seitheben, Face Pull und Kabel-Curl haben dafür eigene 60 s Pause. Die Supersatz-Logik
+  (`group`) bleibt im Code, falls sie später wieder gebraucht wird.
+- **Pausentimer** endet bei 0 (kein Weiterzählen ins Plus). Signal: zwei kräftige Glocken-„Dings“;
+  der Audio-Kontext wird bei jeder Berührung neu aufgeweckt. Bei gesperrtem Display gibt es keinen Ton
+  (Grenze von iPhone-Web-Apps).
+- **Tastatur:** Solange ein Eingabefeld aktiv ist, sind Tab-Leiste und Pausentimer ausgeblendet
+  (sonst wandern sie unter iOS mit und hängen über den Feldern).
 - **Startseite:** Badge „heute“ nur Do/So, sonst „als Nächstes“.
 - **Service Worker** lädt beim Update mit `cache: "reload"`, weil GitHub Pages bis zu 10 Min. alte
   Dateien ausliefert.
