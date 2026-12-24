@@ -1,7 +1,7 @@
 /* Trainings-App – Logik. Daten liegen nur lokal im Browser (localStorage). */
 "use strict";
 
-const APP_VERSION = "1.0.10";
+const APP_VERSION = "1.0.11";
 const STORE_KEY = "trainingsapp.v1";
 const DAY_TYPES = { A: PLAN.days.A, B: PLAN.days.B, H: { label: "Seitstütz", dayName: "zu Hause", duration: "ca. 5 Min.", exercises: PLAN.home } };
 

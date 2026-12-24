@@ -93,12 +93,12 @@ const PLAN = {
         },
         {
           id: "kabel-seitheben", name: "Kabel-Seitheben", group: "7",
-          sets: 3, min: 12, max: 20, rir: "0–1", rest: 0, step: 1.25, perSide: true, caution: "Schulter",
+          sets: 3, min: 12, max: 20, rir: "0–1", rest: 60, step: 1.25, perSide: true, caution: "Schulter",
           hints: ["Einarmig, Kabel hinter dem Körper.", "Arm leicht vor dem Körper (Schulterblattebene), nur bis Schulterhöhe."],
           videos: [{ label: "Video", url: "https://www.youtube.com/watch?v=DXPQTOV-s9g" }]
         },
         {
-          id: "aussenrotation-a", name: "Kabel-Außenrotation", group: "7",
+          id: "aussenrotation-a", name: "Kabel-Außenrotation", group: "8",
           sets: 2, min: 12, max: 20, rir: "2", rest: 60, step: 1.25, perSide: true, caution: "Schulter",
           hints: ["Gleicher Kabelturm wie Seitheben.", "Handtuch zwischen Ellbogen und Rumpf, langsam zurück."],
           videos: [{ label: "Video", url: "https://www.youtube.com/watch?v=vjUE_9BsPUU" }]
