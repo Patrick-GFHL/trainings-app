@@ -1,7 +1,7 @@
 /* Trainings-App – Logik. Daten liegen nur lokal im Browser (localStorage). */
 "use strict";
 
-const APP_VERSION = "1.0.12";
+const APP_VERSION = "1.0.13";
 const STORE_KEY = "trainingsapp.v1";
 const DAY_TYPES = { A: PLAN.days.A, B: PLAN.days.B, H: { label: "Seitstütz", dayName: "zu Hause", duration: "ca. 5 Min.", exercises: PLAN.home } };
 
@@ -132,7 +132,7 @@ document.addEventListener("focusout", () => {
   setTimeout(() => {
     if (isField(document.activeElement)) return; // nur zum nächsten Feld gewechselt
     document.body.classList.remove("typing");
-    window.scrollTo(window.scrollX, window.scrollY); // stößt iOS an, die Leisten wieder unten anzuheften
+    window.scrollTo(0, 0); // Seite scrollt nie selbst – falls iOS sie verschoben hat, zurück an den Anfang
   }, 120);
 });
 document.addEventListener("touchstart", unlockAudio, { passive: true });
@@ -171,7 +171,7 @@ function go(view, param) {
   $$(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === current.tab));
   $("#backBtn").classList.toggle("hidden", !["session", "sessionDetail"].includes(view));
   keepAwake(view === "session");
-  render(); window.scrollTo(0, 0);
+  render(); $("#view").scrollTop = 0;
 }
 $$(".tab").forEach((b) => (b.onclick = () => go(b.dataset.tab)));
 $("#backBtn").onclick = () => go(current.view === "sessionDetail" ? "history" : "home");

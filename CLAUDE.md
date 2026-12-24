@@ -89,8 +89,11 @@ http(s), nicht file://). Auf dem iPhone über den GitHub-Pages-Link testen.
 - **Pausentimer** endet bei 0 (kein Weiterzählen ins Plus). Signal: zwei kräftige Glocken-„Dings“;
   der Audio-Kontext wird bei jeder Berührung neu aufgeweckt. Bei gesperrtem Display gibt es keinen Ton
   (Grenze von iPhone-Web-Apps).
-- **Tastatur:** Solange ein Eingabefeld aktiv ist, sind Tab-Leiste und Pausentimer ausgeblendet
-  (sonst wandern sie unter iOS mit und hängen über den Feldern).
+- **App-Gerüst ohne scrollende Seite** (2026-12-24): `body` ist fest, nur `#view` scrollt; Titel- und
+  Tab-Leiste sind normale Flex-Elemente, Timer/Toast/Banner `position: absolute`. Grund: Auf dem iPhone
+  verrutschte nach dem Tippen der sichtbare Bereich und alle `position: fixed`-Leisten wanderten nach
+  oben. Nicht auf Fenster-Scrollen zurückbauen. Zusätzlich sind Tab-Leiste und Timer beim Tippen
+  ausgeblendet.
 - **Startseite:** Badge „heute“ nur Do/So, sonst „als Nächstes“.
 - **Service Worker** lädt beim Update mit `cache: "reload"`, weil GitHub Pages bis zu 10 Min. alte
   Dateien ausliefert.
