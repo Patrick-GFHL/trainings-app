@@ -1,7 +1,7 @@
 /* Trainings-App – Logik. Daten liegen nur lokal im Browser (localStorage). */
 "use strict";
 
-const APP_VERSION = "1.0.8";
+const APP_VERSION = "1.0.9";
 const STORE_KEY = "trainingsapp.v1";
 const DAY_TYPES = { A: PLAN.days.A, B: PLAN.days.B, H: { label: "Seitstütz", dayName: "zu Hause", duration: "ca. 5 Min.", exercises: PLAN.home } };
 
@@ -85,18 +85,34 @@ function toast(msg, ms = 2600) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), ms);
 }
 let audioCtx;
-function unlockAudio() { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {} }
-function beep() {
-  if (!db.settings.sound || !audioCtx) return;
+// iOS legt den Audio-Kontext schlafen (Hintergrund, andere App spielt Musik …). Deshalb bei JEDER
+// Berührung wieder aufwecken, nicht nur bei der ersten – sonst bleibt der Ton später stumm.
+function unlockAudio() {
   try {
-    [0, 0.35, 0.7].forEach((t) => {
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
-      const s = audioCtx.currentTime + t;
-      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.4, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.25);
-      o.start(s); o.stop(s + 0.27);
-    });
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state !== "running") audioCtx.resume();
   } catch (e) {}
+}
+// Kräftiges „Ding“: glockenartiger Klang aus Grundton + Obertönen, harter Anschlag, langes Ausklingen.
+// Ein Kompressor vor dem Ausgang hebt die Lautstärke an, ohne zu übersteuern. Zwei Schläge.
+function ding(at) {
+  const comp = audioCtx.createDynamicsCompressor();
+  comp.threshold.value = -20; comp.knee.value = 6; comp.ratio.value = 8; comp.attack.value = 0.002; comp.release.value = 0.3;
+  const master = audioCtx.createGain(); master.gain.value = 1.6;
+  comp.connect(master); master.connect(audioCtx.destination);
+  // [Frequenz, Anteil, Ausklingdauer in s] – Glocken-Obertöne liegen nicht ganzzahlig
+  [[1046.5, 1, 1.4], [2093, 0.5, 0.9], [2637, 0.35, 0.7], [3520, 0.2, 0.45]].forEach(([f, amp, dur]) => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = f; o.connect(g); g.connect(comp);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(amp, at + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.start(at); o.stop(at + dur + 0.05);
+  });
+}
+function beep() {
+  if (!db.settings.sound) return;
+  unlockAudio();
+  if (!audioCtx) return;
+  try { const s = audioCtx.currentTime + 0.05; ding(s); ding(s + 0.6); } catch (e) {}
   if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
 }
 let wakeLock = null;
@@ -107,8 +123,8 @@ async function keepAwake(on) {
   } catch (e) { wakeLock = null; }
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (db.active && current.view === "session") keepAwake(true); tickRest(); } });
-document.addEventListener("touchstart", unlockAudio, { once: true, passive: true });
-document.addEventListener("click", unlockAudio, { once: true });
+document.addEventListener("touchstart", unlockAudio, { passive: true });
+document.addEventListener("click", unlockAudio);
 
 /* ---------- Pausentimer ---------- */
 let rest = null; // {endAt, total, next}
