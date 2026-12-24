@@ -92,8 +92,9 @@ http(s), nicht file://). Auf dem iPhone über den GitHub-Pages-Link testen.
 - **App-Gerüst ohne scrollende Seite** (2026-12-24): `body` ist fest, nur `#view` scrollt; Titel- und
   Tab-Leiste sind normale Flex-Elemente, Timer/Toast/Banner `position: absolute`. Grund: Auf dem iPhone
   verrutschte nach dem Tippen der sichtbare Bereich und alle `position: fixed`-Leisten wanderten nach
-  oben. Nicht auf Fenster-Scrollen zurückbauen. Zusätzlich sind Tab-Leiste und Timer beim Tippen
-  ausgeblendet.
+  oben. Nicht auf Fenster-Scrollen zurückbauen. Höhe des Gerüsts = Bildschirmhöhe in der Home-App
+  (`fitAppHeight()`), weil iOS dort teils eine zu kleine Fensterhöhe meldet. Messwerte stehen unter „Mehr“.
+  Das Ausblenden der Leisten beim Tippen wurde wieder entfernt (war nicht die Ursache).
 - **Startseite:** Badge „heute“ nur Do/So, sonst „als Nächstes“.
 - **Service Worker** lädt beim Update mit `cache: "reload"`, weil GitHub Pages bis zu 10 Min. alte
   Dateien ausliefert.
