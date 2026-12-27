@@ -1,7 +1,7 @@
 /* Trainings-App – Logik. Daten liegen nur lokal im Browser (localStorage). */
 "use strict";
 
-const APP_VERSION = "1.0.16";
+const APP_VERSION = "1.0.17";
 const STORE_KEY = "trainingsapp.v1";
 const DAY_TYPES = { A: PLAN.days.A, B: PLAN.days.B, H: { label: "Seitstütz", dayName: "zu Hause", duration: "ca. 5 Min.", exercises: PLAN.home } };
 
@@ -610,8 +610,17 @@ function renderBody(v) {
   const today = isoDate();
   const ex = db.body.find((b) => b.date === today) || {};
   const bw = bodyWeekly();
-  const thisW = bw.find((w) => w.x === mondayOf(new Date()).getTime());
-  const prevW = bw.find((w) => w.x === mondayOf(new Date()).getTime() - 7 * 86400000);
+  const curMon = mondayOf(new Date()).getTime();
+  // Je Wert: letzte Woche mit Eintrag (Bauch wird z. B. nur sonntags gemessen) und Vergleich mit der Woche davor
+  const kpi = (f, unit, dUnit, label) => {
+    const last = [...bw].reverse().find((w) => w[f] !== null);
+    if (!last) return `<div class="kpi"><b>–</b><span>${label}</span></div>`;
+    const prev = bw.find((w) => w.x === last.x - 7 * 86400000 && w[f] !== null);
+    const d = prev ? last[f] - prev[f] : null;
+    const when = last.x === curMon ? "diese Woche" : "Wo. ab " + new Date(last.x).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+    const delta = d === null ? "zur Vorwoche: –" : (d > 0 ? "+" : d < 0 ? "−" : "±") + fmt(Math.abs(d), 1) + " " + dUnit + " zur Vorwoche";
+    return `<div class="kpi"><b>${fmt(last[f], 1)} ${unit}</b><span>${label} · ${when}</span><span class="kpi-delta">${delta}</span></div>`;
+  };
   let h = `<div class="card"><h2>Eintragen</h2>
     <div class="form-grid">
       <div class="field full"><label>Datum</label><input type="date" id="bdate" value="${today}"></div>
@@ -622,9 +631,9 @@ function renderBody(v) {
     <button class="btn primary block" style="margin-top:12px" id="bsave">Speichern</button>
     <p class="small muted" style="margin:8px 0 0">Gewicht und Fettanteil morgens nach dem Toilettengang. Aussagekräftig ist der Wochenmittelwert, nicht der einzelne Tag.</p></div>`;
   h += `<div class="card"><h2>Wochenmittel</h2><div class="kpis">
-      <div class="kpi"><b>${thisW && thisW.weight ? fmt(thisW.weight, 1) : "–"}</b><span>kg diese Woche</span></div>
-      <div class="kpi"><b>${thisW && prevW && thisW.weight && prevW.weight ? (thisW.weight - prevW.weight >= 0 ? "+" : "") + fmt(thisW.weight - prevW.weight, 1) : "–"}</b><span>kg zur Vorwoche</span></div>
-      <div class="kpi"><b>${thisW && thisW.fat ? fmt(thisW.fat, 1) + " %" : "–"}</b><span>Fett diese Woche</span></div></div>`;
+      ${kpi("weight", "kg", "kg", "Gewicht")}
+      ${kpi("fat", "%", "%-Pkt.", "Fettanteil")}
+      ${kpi("waist", "cm", "cm", "Bauch")}</div>`;
   const recent = [...db.body].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 30);
   if (recent.length) {
     h += `<table class="simple"><tr><th>Datum</th><th class="num">kg</th><th class="num">Fett %</th><th class="num">Bauch</th><th></th></tr>`;
