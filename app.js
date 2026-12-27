@@ -1,7 +1,7 @@
 /* Trainings-App – Logik. Daten liegen nur lokal im Browser (localStorage). */
 "use strict";
 
-const APP_VERSION = "1.0.17";
+const APP_VERSION = "1.0.18";
 const STORE_KEY = "trainingsapp.v1";
 const DAY_TYPES = { A: PLAN.days.A, B: PLAN.days.B, H: { label: "Seitstütz", dayName: "zu Hause", duration: "ca. 5 Min.", exercises: PLAN.home } };
 
@@ -137,6 +137,9 @@ function fitAppHeight() {
 }
 fitAppHeight();
 window.addEventListener("resize", fitAppHeight);
+// Rückkehr aus dem Hintergrund: iOS meldet dann teils eine andere Höhe, ohne "resize" auszulösen → neu messen
+window.addEventListener("pageshow", fitAppHeight);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { fitAppHeight(); setTimeout(fitAppHeight, 400); } });
 window.addEventListener("orientationchange", () => setTimeout(fitAppHeight, 300));
 // Nach dem Schließen der Tastatur: Die Seite selbst scrollt nie – falls iOS sie verschoben hat, zurück.
 document.addEventListener("focusout", () => setTimeout(() => window.scrollTo(0, 0), 100));
