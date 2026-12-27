@@ -1,7 +1,7 @@
 /* Trainings-App – Logik. Daten liegen nur lokal im Browser (localStorage). */
 "use strict";
 
-const APP_VERSION = "1.0.20";
+const APP_VERSION = "1.0.21";
 const STORE_KEY = "trainingsapp.v1";
 const DAY_TYPES = { A: PLAN.days.A, B: PLAN.days.B, H: { label: "Seitstütz", dayName: "zu Hause", duration: "ca. 5 Min.", exercises: PLAN.home } };
 
@@ -132,7 +132,9 @@ function fitAppHeight() {
   const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
   const portrait = window.innerWidth < window.innerHeight;
   const screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  document.documentElement.style.setProperty("--app-h", window.innerHeight + "px");
+  const h = window.innerHeight + "px";
+  // nur bei Änderung schreiben (wird auch regelmäßig aufgerufen, s. u.)
+  if (document.documentElement.style.getPropertyValue("--app-h") !== h) document.documentElement.style.setProperty("--app-h", h);
   document.documentElement.classList.toggle("ios-gap", standalone && portrait && screenH - window.innerHeight > 20);
 }
 fitAppHeight();
@@ -141,6 +143,11 @@ window.addEventListener("resize", fitAppHeight);
 window.addEventListener("pageshow", fitAppHeight);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { fitAppHeight(); setTimeout(fitAppHeight, 400); } });
 window.addEventListener("orientationchange", () => setTimeout(fitAppHeight, 300));
+// iOS wechselt die gemeldete Höhe nach dem Start teils still von 852 auf 793 (gemessen 2026-12-27:
+// App 852px bei Fenster 793 → Tab-Beschriftung abgeschnitten). Kein Ereignis → jede Sekunde prüfen
+// (nur wenn sichtbar, billig) und zusätzlich bei jeder Berührung.
+setInterval(() => { if (document.visibilityState === "visible") fitAppHeight(); }, 1000);
+document.addEventListener("touchstart", fitAppHeight, { passive: true });
 // Nach dem Schließen der Tastatur: Die Seite selbst scrollt nie – falls iOS sie verschoben hat, zurück.
 document.addEventListener("focusout", () => setTimeout(() => window.scrollTo(0, 0), 100));
 document.addEventListener("touchstart", unlockAudio, { passive: true });
