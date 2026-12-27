@@ -61,7 +61,7 @@ const PLAN = {
         },
         {
           id: "beinstrecker", name: "Beinstrecker 90→45°", group: "3",
-          sets: 3, min: 12, max: 20, rir: "1–2", rest: 90, step: 5, caution: "Knie",
+          sets: 3, min: 12, max: 20, rir: "1–2", rest: 90, step: 2.5, caution: "Knie",
           hints: ["Nur von 90° bis 45° – oben stoppen, nicht ganz durchstrecken (Anschlag am Gerät nutzen).", "Kniefreundlich und gedehnte Position zugleich."],
           videos: [{ label: "Video", url: "https://www.youtube.com/watch?v=ECt7bZ9zc4c" }]
         },

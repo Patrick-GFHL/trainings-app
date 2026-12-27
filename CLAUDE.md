@@ -99,7 +99,7 @@ http(s), nicht file://). Auf dem iPhone über den GitHub-Pages-Link testen.
   Das Ausblenden der Leisten beim Tippen wurde wieder entfernt (war nicht die Ursache).
 - **Gewichtssprünge (`step`, 2026-12-27):** Im Studio gibt es nur 2,5-kg-Scheiben und an Maschinen/
   Kabeltürmen 5-kg-Stufen. Daher +5 kg für alle Maschinen, Kabel und Smith (Scheibe je Seite);
-  +2,5 kg nur bei T-Bar-Rudern und Landmine-Press (ein Ende beladen).
+  +2,5 kg nur bei T-Bar-Rudern, Landmine-Press und Beinstrecker (einseitig mit Scheiben beladen).
 - **Startseite:** Badge „heute“ nur Do/So, sonst „als Nächstes“.
 - **Service Worker** lädt beim Update mit `cache: "reload"`, weil GitHub Pages bis zu 10 Min. alte
   Dateien ausliefert.
